@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجل المشاريع: المحفظة كلها بحالة كل مشروع</title>
+<style>
+:root{--bg:#0f1420;--card:#171e2e;--line:#26314a;--ink:#e8eefb;--dim:#93a1bd;--accent:#4f8cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Tahoma,Arial,sans-serif}
+header.top{padding:22px 20px 10px;border-bottom:1px solid var(--line)}
+header.top h1{margin:0;font-size:22px}
+header.top p{margin:6px 0 0;color:var(--dim);font-size:14px}
+main{padding:18px 20px 40px;max-width:1040px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+input,select,textarea{background:#101725;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+button{background:var(--accent);color:#08101c;border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.link{background:none;color:#ff9a9a;padding:2px 6px;font-weight:500}
+table{width:100%;border-collapse:collapse;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+th{color:var(--dim);font-weight:600;background:#131a29}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;background:#1d2740;color:var(--dim);font-size:12px}
+.pill.ok{background:#12351f;color:#7ee2a8}
+.pill.warn{background:#3a2b12;color:#ffcc7a}
+.hide{display:none}
+.hint{color:var(--dim);font-size:13px;margin-top:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tile b{display:block;font-size:26px;margin-top:4px}
+.tile span{color:var(--dim);font-size:13px}
+canvas{width:100%;height:240px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:12px}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-top:14px}
+.doc h2{font-size:18px;margin:22px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.doc h2:first-child{margin-top:0}
+.doc ul,.doc ol{padding-right:22px;margin:8px 0}
+.doc li{margin:5px 0}
+.doc .open{border-right:3px solid #ffcc7a;padding-right:12px;color:#ffd79a}
+.bar-track{background:#101725;border-radius:999px;height:9px;overflow:hidden;min-width:90px}
+.bar-fill{height:100%;background:var(--accent)}
+.err{color:#ff9a9a;font-size:13px}
+.toc{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.toc a{color:var(--accent);text-decoration:none}
+.f{margin:6px 0}
+.f .lat{text-align:right}
+.flab{display:block;color:var(--dim);font-size:13px}
+.lat{direction:ltr;text-align:left;unicode-bidi:isolate}
+.doc li.lat,.doc p.lat{text-align:left}
+@media print{body{background:#fff;color:#111}header.top,.bar,.toc,button{display:none}.doc{border:0}}
+</style>
+</head>
+<body>
+<header class="top"><h1>سجل المشاريع: المحفظة كلها بحالة كل مشروع</h1><div class="f"><span class="flab">القسم</span><div>مكتب المشاريع</div></div><div class="f"><span class="flab">المسؤول</span><div class="lat" dir="ltr">Injy</div></div><div class="f"><span class="flab">المصدر</span><div>المشاريع</div></div></header>
+<main>
+<div id="app">
+<div class="bar">
+<input id="q" type="search" placeholder="ابحث في كل الأعمدة">
+<button id="csvBtn" type="button" class="ghost">تنزيل CSV</button>
+<span id="count" class="pill"></span>
+</div>
+<table><thead id="head"></thead><tbody id="rows"></tbody></table>
+
+<p class="hint">البيانات دي مقروءة من سجل الشركة وقت بناء الصفحة: المشاريع. الصفحة بتقرأ بس، ومفيش صفوف مفتعلة جواها.</p>
+</div>
+</main>
+<script>
+var COLS = [{"key":"name","label":"المشروع"},{"key":"owner","label":"المسؤول"},{"key":"pm","label":"مدير المشروع"},{"key":"status","label":"الحالة"},{"key":"tasks","label":"المهام"}];
+var ROWS = [{"name":"سجل التسليم والاستلام","owner":"-","pm":"-","status":"ACTIVE","tasks":1},{"name":"سجل البناء","owner":"-","pm":"-","status":"ACTIVE","tasks":1},{"name":"الملخص الأسبوعي","owner":"-","pm":"-","status":"ACTIVE","tasks":1},{"name":"لوحة مهام قسم Software","owner":"Amira","pm":"Omar","status":"active","tasks":1},{"name":"سجل محتوى قسم Marketing","owner":"Amira","pm":"Sarah","status":"active","tasks":1},{"name":"أداة بناء رسائل OFS","owner":"Sherif","pm":"Ashraf","status":"active","tasks":1},{"name":"سجل الواجهات","owner":"Sherif","pm":"Alex","status":"active","tasks":1},{"name":"سجل الموظفين","owner":"Sherif","pm":"Yasmin","status":"done","tasks":1},{"name":"سجل المشاريع","owner":"Sherif","pm":"Injy","status":"done","tasks":1},{"name":"كل الشركه تعمل accounts علي workbanch بتاع","owner":"Hossam","pm":"Bassem","status":"active","tasks":52},{"name":"كل الشركه تعمل accounts علي workbanch بتاع","owner":"Hossam","pm":"Rana","status":"cancelled","tasks":0},{"name":"تسليمات IBM Integration و Software — 33 مهمة (ACE Integration)","owner":"Hossam","pm":"Dalia","status":"active","tasks":33},{"name":"تسليمات Integration و Software — 32 مهمة (ACE Development)","owner":"Hossam","pm":"Bassem","status":"active","tasks":32},{"name":"تسليمات HR و IBM Integration — 25 مهمة (أتمتة الموارد البشرية)","owner":"Hossam","pm":"Rana","status":"active","tasks":25},{"name":"WMCSFeed customer feed parser","owner":"Hossam","pm":"Rana","status":"done","tasks":1},{"name":"Hotel Management System","owner":"Hossam","pm":"Rana","status":"done","tasks":4}];
+var head = document.getElementById("head");
+var tbody = document.getElementById("rows");
+var count = document.getElementById("count");
+var q = document.getElementById("q");
+function esc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+head.innerHTML = "<tr>" + COLS.map(function(c){ return "<th>" + esc(c.label) + "</th>"; }).join("") + "</tr>";
+function draw(){
+  var term = String(q.value || "").trim();
+  var shown = ROWS.filter(function(r){
+    if (!term) return true;
+    return COLS.some(function(c){ return String(r[c.key] == null ? "" : r[c.key]).indexOf(term) >= 0; });
+  });
+  tbody.innerHTML = "";
+  shown.forEach(function(r){
+    var tr = document.createElement("tr");
+    tr.innerHTML = COLS.map(function(c){ return "<td>" + esc(r[c.key]) + "</td>"; }).join("");
+    tbody.appendChild(tr);
+  });
+  count.textContent = shown.length + " من " + ROWS.length;
+}
+var Q = String.fromCharCode(34);
+q.addEventListener("input", draw);
+document.getElementById("csvBtn").addEventListener("click", function(){
+function csvCell(v){ var s = String(v == null ? "" : v); return Q + s.split(Q).join(Q + Q) + Q; }
+var lines = [COLS.map(function(c){ return c.key; }).join(",")].concat(ROWS.map(function(r){ return COLS.map(function(c){ return csvCell(r[c.key]); }).join(","); }));
+var blob = new Blob([String.fromCharCode(65279) + lines.join(String.fromCharCode(10))], { type: "text/csv;charset=utf-8" });
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "register.csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+});
+draw();
+</script>
+</body>
+</html>
